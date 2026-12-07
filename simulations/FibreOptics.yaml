@@ -1,0 +1,36 @@
+# Optical capture of the light of the LiquidO scintillator by a fibre with restG4Optics (optical physics of
+# Geant4): the probability that a photon produced at a distance r from the axis of a fibre is captured,
+# shifted by Y11 and guided to one of the ends of the fibre, versus r, the captureProbability of
+# ../analysis/Geant4ToTracks.yaml (--set capture=optics). From the directory of the outputs (the parent of
+# this repository):
+#   restG4Optics rest-LO/simulations/FibreOptics.yaml --threads 8 2>&1 | tee fibreOptics.log
+# (FibreOptics.root, response "fibre"; already in the file it is skipped, --set overwrite=true to compute it
+# again). The geometry is ../geometry/FibreCell.gdml: the fibre among its neighbours of the lattice of the
+# readout (parallel fibres of its family and crossing fibres of the other one), in a cube of the
+# scintillator, with the optical properties of rest-common-materials v1.1 (placeholders to be measured, e.g.
+# the RAYLEIGH length of the opaque scintillator) and the entities and constants of the cell
+# (--set material=..., --set fibreDiameter=...; pitch and layerDistance with emissionAngle, see the GDML).
+# The neighbours take their light, so the capture of each fibre can be applied independently, as the
+# localCapture model of the pipeline does. No "--" in the comments of the GDML (an XML error: Geant4 rejects
+# the file, ROOT reads it).
+
+parameters:
+  material: "LiquidScintillator-HC+10%Pb"  # entity of FibreCell.gdml (%: no &#37; left in the geometry)
+  nodes: 61                            # distances, at the middles of equal steps from the fibre radius
+  photons: 100000                      # per node
+  responseFile: "FibreOptics.root"
+  overwrite: false
+
+optics:
+  class: "TRestGeant4OpticsManager"
+  verbose: "info"
+  gdml: "../geometry/FibreCell.gdml"
+  responseFile: "${PARAM:responseFile}"
+  responseName: "fibre"
+  overwrite: ${PARAM:overwrite}
+  seed: 1
+  fibre:
+    volume: "cell/fibre$"
+    maxDistance: 62 mm                 # beyond the 60 mm of lightCollection: no extrapolation of the graph
+    nodes: ${PARAM:nodes}
+    photons: ${PARAM:photons}

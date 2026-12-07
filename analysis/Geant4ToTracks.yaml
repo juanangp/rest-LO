@@ -36,6 +36,17 @@
 # photoelectron its time (scintillation profile of the liquid, re-emission of the fibre), photosensor the
 # response of the SiPMs (a hit per avalanche: jitter, gain spread; dark counts, crosstalk, afterpulses and
 # cell saturation commented until measured), and hitsToSignal collects them in the channels.
+#
+# The capture by the fibres (parameter capture): `formula`, the Gaussian light ball above, or `optics`, the
+# capture computed with the optical physics of Geant4 by restG4Optics (../simulations/FibreOptics.yaml, a
+# Y11 fibre in the scintillator with the optical properties of rest-common-materials), the graph "fibre" of
+# opticsResponse (its path from the launch directory):
+#   restManager --c Geant4ToTracks.yaml --i <input> --set capture=optics 2>&1 | tee tracks.log
+# The curve used is stored with the process (`responses`: source, distance, probability, generator).
+
+parameters:
+  capture: "formula"                   # formula or optics
+  opticsResponse: "FibreOptics.root"   # capture=optics: output of restG4Optics FibreOptics.yaml
 
 manager:
   class: "TRestManager"
@@ -99,8 +110,19 @@ manager:
     lightCollection:
       class: "TRestDetectorLightCollectionProcess"
       model: "localCapture"
-      captureProbability: "0.0335*exp(-x*x/(2*10*10))"
-      maxDistance: 30 mm  # 3 sigma of the light ball: exp(-30^2 / (2 * 10^2)) = 1 % of the capture at 0
+      captureProbability:
+        select: "${PARAM:capture}"
+        cases:
+          formula: "0.0335*exp(-x*x/(2*10*10))"
+          optics: "${PARAM:opticsResponse}:fibre"
+      # formula: 3 sigma of the light ball, exp(-30^2 / (2 * 10^2)) = 1 % of the capture at 0; optics: the
+      # capture falls ~ exp(-r / 14 mm) beyond 10 mm (a third of the light beyond 30 mm), 4 times the fibres
+      # per deposit (slower)
+      maxDistance:
+        select: "${PARAM:capture}"
+        cases:
+          formula: 30 mm
+          optics: 60 mm
       wlsMedium: "Y11"
       quantumEfficiency: 0.4  # SiPMs
       observables: ["NPhotoelectrons", "NHitsWithoutChannel"]

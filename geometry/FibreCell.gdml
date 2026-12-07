@@ -1,0 +1,1289 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!DOCTYPE gdml [
+<!ENTITY materials SYSTEM "https://github.com/rest-for-physics-toolkit/rest-common-materials/releases/download/v1.1/materials.xml">
+<!ENTITY material "LiquidScintillator-HC+10&#37;Pb">
+]>
+<!-- Optical cell of a LiquidO fibre for restG4Optics (../simulations/FibreOptics.yaml): a wavelength-shifting
+     fibre (Y11 core, PMMA cladding) of fibreDiameter through the middle of a cube of cellSize of the
+     scintillator `material` (the entity of setup.gdml, the parameter of FibreOptics.yaml), among its
+     neighbours of the lattice of the readout LiquidO_Readout (pitch and layerDistance): the parallel fibres
+     of its family and the crossing fibres of the other one, equal, which take the light that would reach the
+     fibre of the response if it were alone (the capture of each fibre is then the one of the pipeline,
+     where the fibres capture independently). The optical properties are those of rest-common-materials
+     v1.1. The fibres of the Geant4 simulation (setup.gdml) are single polystyrene volumes of the same
+     diameter: only their passive material matters there.
+     The cell is larger than twice the maxDistance of the response (the emission points are on a line
+     transverse to the fibre at its middle) and short compared with the attenuation of Y11 (3.5 m, the
+     transport along the fibre is the `wls` response of Geant4ToTracks.yaml). A photon leaving the cube is
+     lost (the world has no optical properties). -->
+
+<gdml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="http://service-spi.web.cern.ch/service-spi/app/releases/GDML/schema/gdml.xsd">
+
+    <define>
+        <!-- mm -->
+        <constant name="cellSize" value="240"/>
+        <constant name="fibreDiameter" value="1"/>
+        <constant name="claddingThickness" value="0.03"/>
+        <!-- The lattice of the readout LiquidO_Readout: pitch of the fibres in a layer, distance between the
+             layers (alternated families, along X and along Y) -->
+        <constant name="pitch" value="20"/>
+        <constant name="layerDistance" value="10"/>
+        <!-- deg: atan(2/3), the emission line from the fibre passes at 5.5 mm of the nearest parallel fibres
+             (20, 20) and (40, 20) mm and reaches one, (60, 40) mm, only at 72.1 mm (beyond the maxDistance
+             62 mm of FibreOptics.yaml): the largest clearance up to 62 mm; for pitch = 2 layerDistance -->
+        <constant name="emissionAngle" value="33.690"/>
+    </define>
+
+    &materials;
+
+    <solids>
+        <box name="WorldSolid" x="2*cellSize" y="2*cellSize" z="2*cellSize" lunit="mm"/>
+        <box name="cellSolid" x="cellSize" y="cellSize" z="cellSize" lunit="mm"/>
+        <tube name="fibreSolid" rmax="fibreDiameter/2" z="cellSize" deltaphi="360" aunit="deg" lunit="mm"/>
+        <tube name="coreSolid" rmax="fibreDiameter/2-claddingThickness" z="cellSize" deltaphi="360"
+              aunit="deg" lunit="mm"/>
+    </solids>
+
+    <structure>
+        <volume name="coreVolume">
+            <materialref ref="Y11"/>
+            <solidref ref="coreSolid"/>
+        </volume>
+
+        <volume name="fibreVolume">
+            <materialref ref="G4_PLEXIGLASS"/>
+            <solidref ref="fibreSolid"/>
+            <physvol name="core">
+                <volumeref ref="coreVolume"/>
+            </physvol>
+        </volume>
+
+        <!-- The fibre of the response along Z, its end faces on the faces of the cube, rotated about its axis
+             by emissionAngle (the line of the emission points, its local X, avoids the other fibres) -->
+        <volume name="cellVolume">
+            <materialref ref="&material;"/>
+            <solidref ref="cellSolid"/>
+            <physvol name="fibre">
+                <volumeref ref="fibreVolume"/>
+                <rotation name="fibre_rotation" x="0" y="0" z="emissionAngle" unit="deg"/>
+            </physvol>
+            <!-- Same family: parallel fibres, pitch apart in their layer, layers 2 layerDistance apart -->
+            <physvol name="parallel_0_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_0_position" x="-5*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_1_position" x="-5*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_2_position" x="-5*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_3_position" x="-5*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_4_position" x="-5*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_5_position" x="-5*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_6_position" x="-5*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_7_position" x="-5*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_8_position" x="-5*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_9_position" x="-5*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_0_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_0_10_position" x="-5*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_0_position" x="-4*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_1_position" x="-4*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_2_position" x="-4*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_3_position" x="-4*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_4_position" x="-4*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_5_position" x="-4*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_6_position" x="-4*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_7_position" x="-4*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_8_position" x="-4*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_9_position" x="-4*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_1_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_1_10_position" x="-4*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_0_position" x="-3*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_1_position" x="-3*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_2_position" x="-3*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_3_position" x="-3*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_4_position" x="-3*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_5_position" x="-3*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_6_position" x="-3*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_7_position" x="-3*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_8_position" x="-3*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_9_position" x="-3*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_2_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_2_10_position" x="-3*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_0_position" x="-2*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_1_position" x="-2*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_2_position" x="-2*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_3_position" x="-2*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_4_position" x="-2*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_5_position" x="-2*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_6_position" x="-2*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_7_position" x="-2*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_8_position" x="-2*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_9_position" x="-2*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_3_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_3_10_position" x="-2*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_0_position" x="-1*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_1_position" x="-1*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_2_position" x="-1*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_3_position" x="-1*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_4_position" x="-1*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_5_position" x="-1*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_6_position" x="-1*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_7_position" x="-1*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_8_position" x="-1*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_9_position" x="-1*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_4_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_4_10_position" x="-1*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_0_position" x="0*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_1_position" x="0*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_2_position" x="0*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_3_position" x="0*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_4_position" x="0*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_6_position" x="0*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_7_position" x="0*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_8_position" x="0*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_9_position" x="0*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_5_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_5_10_position" x="0*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_0_position" x="1*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_1_position" x="1*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_2_position" x="1*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_3_position" x="1*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_4_position" x="1*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_5_position" x="1*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_6_position" x="1*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_7_position" x="1*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_8_position" x="1*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_9_position" x="1*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_6_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_6_10_position" x="1*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_0_position" x="2*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_1_position" x="2*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_2_position" x="2*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_3_position" x="2*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_4_position" x="2*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_5_position" x="2*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_6_position" x="2*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_7_position" x="2*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_8_position" x="2*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_9_position" x="2*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_7_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_7_10_position" x="2*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_0_position" x="3*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_1_position" x="3*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_2_position" x="3*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_3_position" x="3*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_4_position" x="3*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_5_position" x="3*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_6_position" x="3*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_7_position" x="3*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_8_position" x="3*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_9_position" x="3*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_8_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_8_10_position" x="3*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_0_position" x="4*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_1_position" x="4*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_2_position" x="4*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_3_position" x="4*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_4_position" x="4*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_5_position" x="4*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_6_position" x="4*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_7_position" x="4*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_8_position" x="4*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_9_position" x="4*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_9_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_9_10_position" x="4*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_0_position" x="5*pitch" y="-10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_1_position" x="5*pitch" y="-8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_2_position" x="5*pitch" y="-6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_3_position" x="5*pitch" y="-4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_4_position" x="5*pitch" y="-2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_5_position" x="5*pitch" y="0*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_6_position" x="5*pitch" y="2*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_7_position" x="5*pitch" y="4*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_8_position" x="5*pitch" y="6*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_9_position" x="5*pitch" y="8*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <physvol name="parallel_10_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="parallel_10_10_position" x="5*pitch" y="10*layerDistance" z="0" unit="mm"/>
+            </physvol>
+            <!-- The other family: crossing fibres (along X) in the layers between, layerDistance away, pitch
+                 apart along the fibre of the response (the emission plane midway between two of them) -->
+            <physvol name="crossing_0_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_0_position" x="0" y="-11*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_1_position" x="0" y="-11*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_2_position" x="0" y="-11*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_3_position" x="0" y="-11*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_4_position" x="0" y="-11*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_5_position" x="0" y="-11*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_6_position" x="0" y="-11*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_7_position" x="0" y="-11*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_8_position" x="0" y="-11*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_9_position" x="0" y="-11*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_10_position" x="0" y="-11*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_0_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_0_11_position" x="0" y="-11*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_0_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_0_position" x="0" y="-9*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_1_position" x="0" y="-9*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_2_position" x="0" y="-9*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_3_position" x="0" y="-9*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_4_position" x="0" y="-9*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_5_position" x="0" y="-9*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_6_position" x="0" y="-9*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_7_position" x="0" y="-9*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_8_position" x="0" y="-9*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_9_position" x="0" y="-9*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_10_position" x="0" y="-9*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_1_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_1_11_position" x="0" y="-9*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_1_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_0_position" x="0" y="-7*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_1_position" x="0" y="-7*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_2_position" x="0" y="-7*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_3_position" x="0" y="-7*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_4_position" x="0" y="-7*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_5_position" x="0" y="-7*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_6_position" x="0" y="-7*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_7_position" x="0" y="-7*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_8_position" x="0" y="-7*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_9_position" x="0" y="-7*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_10_position" x="0" y="-7*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_2_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_2_11_position" x="0" y="-7*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_2_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_0_position" x="0" y="-5*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_1_position" x="0" y="-5*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_2_position" x="0" y="-5*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_3_position" x="0" y="-5*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_4_position" x="0" y="-5*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_5_position" x="0" y="-5*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_6_position" x="0" y="-5*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_7_position" x="0" y="-5*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_8_position" x="0" y="-5*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_9_position" x="0" y="-5*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_10_position" x="0" y="-5*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_3_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_3_11_position" x="0" y="-5*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_3_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_0_position" x="0" y="-3*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_1_position" x="0" y="-3*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_2_position" x="0" y="-3*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_3_position" x="0" y="-3*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_4_position" x="0" y="-3*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_5_position" x="0" y="-3*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_6_position" x="0" y="-3*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_7_position" x="0" y="-3*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_8_position" x="0" y="-3*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_9_position" x="0" y="-3*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_10_position" x="0" y="-3*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_4_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_4_11_position" x="0" y="-3*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_4_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_0_position" x="0" y="-1*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_1_position" x="0" y="-1*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_2_position" x="0" y="-1*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_3_position" x="0" y="-1*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_4_position" x="0" y="-1*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_5_position" x="0" y="-1*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_6_position" x="0" y="-1*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_7_position" x="0" y="-1*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_8_position" x="0" y="-1*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_9_position" x="0" y="-1*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_10_position" x="0" y="-1*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_5_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_5_11_position" x="0" y="-1*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_5_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_0_position" x="0" y="1*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_1_position" x="0" y="1*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_2_position" x="0" y="1*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_3_position" x="0" y="1*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_4_position" x="0" y="1*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_5_position" x="0" y="1*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_6_position" x="0" y="1*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_7_position" x="0" y="1*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_8_position" x="0" y="1*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_9_position" x="0" y="1*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_10_position" x="0" y="1*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_6_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_6_11_position" x="0" y="1*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_6_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_0_position" x="0" y="3*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_1_position" x="0" y="3*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_2_position" x="0" y="3*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_3_position" x="0" y="3*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_4_position" x="0" y="3*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_5_position" x="0" y="3*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_6_position" x="0" y="3*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_7_position" x="0" y="3*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_8_position" x="0" y="3*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_9_position" x="0" y="3*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_10_position" x="0" y="3*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_7_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_7_11_position" x="0" y="3*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_7_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_0_position" x="0" y="5*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_1_position" x="0" y="5*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_2_position" x="0" y="5*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_3_position" x="0" y="5*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_4_position" x="0" y="5*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_5_position" x="0" y="5*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_6_position" x="0" y="5*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_7_position" x="0" y="5*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_8_position" x="0" y="5*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_9_position" x="0" y="5*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_10_position" x="0" y="5*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_8_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_8_11_position" x="0" y="5*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_8_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_0_position" x="0" y="7*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_1_position" x="0" y="7*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_2_position" x="0" y="7*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_3_position" x="0" y="7*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_4_position" x="0" y="7*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_5_position" x="0" y="7*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_6_position" x="0" y="7*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_7_position" x="0" y="7*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_8_position" x="0" y="7*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_9_position" x="0" y="7*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_10_position" x="0" y="7*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_9_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_9_11_position" x="0" y="7*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_9_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_0_position" x="0" y="9*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_1_position" x="0" y="9*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_2_position" x="0" y="9*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_3_position" x="0" y="9*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_4_position" x="0" y="9*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_5_position" x="0" y="9*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_6_position" x="0" y="9*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_7_position" x="0" y="9*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_8_position" x="0" y="9*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_9_position" x="0" y="9*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_10_position" x="0" y="9*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_10_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_10_11_position" x="0" y="9*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_10_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_0">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_0_position" x="0" y="11*layerDistance" z="-11*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_0_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_1">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_1_position" x="0" y="11*layerDistance" z="-9*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_1_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_2">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_2_position" x="0" y="11*layerDistance" z="-7*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_2_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_3">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_3_position" x="0" y="11*layerDistance" z="-5*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_3_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_4">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_4_position" x="0" y="11*layerDistance" z="-3*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_4_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_5">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_5_position" x="0" y="11*layerDistance" z="-1*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_5_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_6">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_6_position" x="0" y="11*layerDistance" z="1*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_6_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_7">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_7_position" x="0" y="11*layerDistance" z="3*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_7_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_8">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_8_position" x="0" y="11*layerDistance" z="5*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_8_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_9">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_9_position" x="0" y="11*layerDistance" z="7*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_9_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_10">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_10_position" x="0" y="11*layerDistance" z="9*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_10_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+            <physvol name="crossing_11_11">
+                <volumeref ref="fibreVolume"/>
+                <position name="crossing_11_11_position" x="0" y="11*layerDistance" z="11*pitch/2" unit="mm"/>
+                <rotation name="crossing_11_11_rotation" x="0" y="90" z="0" unit="deg"/>
+            </physvol>
+        </volume>
+
+        <volume name="World">
+            <materialref ref="Vacuum"/>
+            <solidref ref="WorldSolid"/>
+            <physvol name="cell">
+                <volumeref ref="cellVolume"/>
+            </physvol>
+        </volume>
+    </structure>
+
+    <setup name="Default" version="1.0">
+        <world ref="World"/>
+    </setup>
+
+</gdml>
