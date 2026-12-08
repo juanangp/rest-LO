@@ -1,3 +1,5 @@
 *.root
 *.log
 !simulations/distributions/*.root
+# Optical responses (restG4Optics, FibreOptics.yaml)
+!simulations/optics/*.root

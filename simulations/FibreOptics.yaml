@@ -4,8 +4,9 @@
 # ../analysis/Geant4ToTracks.yaml (--set capture=optics). From the directory of the outputs (the parent of
 # this repository):
 #   restG4Optics rest-LO/simulations/FibreOptics.yaml --threads 8 2>&1 | tee fibreOptics.log
-# (FibreOptics.root, response "fibre"; already in the file it is skipped, --set overwrite=true to compute it
-# again). The geometry is ../geometry/FibreCell.gdml: the fibre among its neighbours of the lattice of the
+# (simulations/optics/FibreOptics.root, response "fibre", committed: compute it again after a change of the
+# cell or of the optical properties, --set overwrite=true, already in the file it is skipped otherwise).
+# The geometry is ../geometry/FibreCell.gdml: the fibre among its neighbours of the lattice of the
 # readout (parallel fibres of its family and crossing fibres of the other one), in a cube of the
 # scintillator, with the optical properties of rest-common-materials v1.1 (placeholders to be measured, e.g.
 # the RAYLEIGH length of the opaque scintillator) and the entities and constants of the cell
@@ -18,7 +19,7 @@ parameters:
   material: "LiquidScintillator-HC+10%Pb"  # entity of FibreCell.gdml (%: no &#37; left in the geometry)
   nodes: 61                            # distances, at the middles of equal steps from the fibre radius
   photons: 100000                      # per node
-  responseFile: "FibreOptics.root"
+  responseFile: "rest-LO/simulations/optics/FibreOptics.root"  # from the parent of this repository
   overwrite: false
 
 optics:

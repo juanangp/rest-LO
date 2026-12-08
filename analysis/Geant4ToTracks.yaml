@@ -40,13 +40,14 @@
 # The capture by the fibres (parameter capture): `formula`, the Gaussian light ball above, or `optics`, the
 # capture computed with the optical physics of Geant4 by restG4Optics (../simulations/FibreOptics.yaml, a
 # Y11 fibre in the scintillator with the optical properties of rest-common-materials), the graph "fibre" of
-# opticsResponse (its path from the launch directory):
+# opticsResponse (committed in simulations/optics/; its path from the launch directory, the parent of this
+# repository):
 #   restManager --c Geant4ToTracks.yaml --i <input> --set capture=optics 2>&1 | tee tracks.log
 # The curve used is stored with the process (`responses`: source, distance, probability, generator).
 
 parameters:
   capture: "formula"                   # formula or optics
-  opticsResponse: "FibreOptics.root"   # capture=optics: output of restG4Optics FibreOptics.yaml
+  opticsResponse: "rest-LO/simulations/optics/FibreOptics.root"  # capture=optics: FibreOptics.yaml
 
 manager:
   class: "TRestManager"

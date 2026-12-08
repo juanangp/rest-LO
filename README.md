@@ -18,7 +18,7 @@ light collection). There are no experimental data yet: only simulations.
 | `simulations/physicsLists.yaml` | The physics lists, included by the restG4 configurations. |
 | `simulations/distributions/SNGammas.root` | Energy of the gammas of the supernova axions (generator SNAxions). |
 | `analysis/Geant4ToTracks.yaml` | restManager chain: quenching, scintillation, capture of the light by the fibres (parameter `capture`: `formula`, a Gaussian light ball of 10 mm, or `optics`, the response of restG4Optics), SiPMs, electronics, hits and tracks. |
-| `geometry/FibreCell.gdml`, `simulations/FibreOptics.yaml` | Optical capture by a fibre with restG4Optics: a Y11 fibre (PMMA cladding) among its neighbours of the readout lattice in a cube of the scintillator, the response `fibre` of `FibreOptics.root`. |
+| `geometry/FibreCell.gdml`, `simulations/FibreOptics.yaml` | Optical capture by a fibre with restG4Optics: a Y11 fibre (PMMA cladding) among its neighbours of the readout lattice in a cube of the scintillator, the response `fibre` of `simulations/optics/FibreOptics.root` (committed). |
 
 The materials (v1.1, with the optical properties used by restG4Optics) and the fibre readout (`LiquidO.root`, readout `LiquidO_Readout`: fibres along Y and along X
 of pitch 20 mm in alternated layers 10 mm apart, in a box of 1500 mm, dummy identity decoding) and the
@@ -72,11 +72,12 @@ rest-common-materials (refractive indices, absorption and scattering lengths, em
 placeholders to be measured, mainly the scattering of the opaque scintillator). The response
 is the probability that a photon produced at a distance r from the fibre leaves it by one of its ends, the
 `captureProbability` of `lightCollection`; the transport along the fibre is still the `wls` response of Y11.
-The response file is generated, like the responses of restGarfield, in the directory of the outputs (not
-committed), and the pipeline stores the curve used (`responses` of the process):
+The response is computed once and committed (`simulations/optics/FibreOptics.root`, the default
+`opticsResponse` of `Geant4ToTracks.yaml`), and the pipeline stores the curve used (`responses` of the
+process); `restG4Optics` computes it again after a change of the cell or of the optical properties:
 
 ```bash
-restG4Optics rest-LO/simulations/FibreOptics.yaml --threads 8 2>&1 | tee fibreOptics.log
+restG4Optics rest-LO/simulations/FibreOptics.yaml --set overwrite=true --threads 8 2>&1 | tee fibreOptics.log
 restManager --c rest-LO/analysis/Geant4ToTracks.yaml --i Run<number>_restG4_<tag>_<user>.root \
     --set capture=optics 2>&1 | tee tracks.log
 ```
