@@ -3,3 +3,5 @@
 !simulations/distributions/*.root
 # Optical responses (restG4Optics, FibreOptics.yaml)
 !simulations/optics/*.root
+# Readout (readouts/generate.sh)
+!readouts/*.root

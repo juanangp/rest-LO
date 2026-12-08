@@ -12,8 +12,8 @@
 #   (--set nEvents=0: only the exposure); the exposure simulated is stored, to normalize to a rate (legacy
 #   CosmicMuons and CosmicNeutrons, single particles from analytic distributions, replaced by CRY).
 # material, chamberSize and coverSize are the entity and constants of ../geometry/setup.gdml (same
-# defaults). The materials and the fibre placements are those of rest-common-materials and
-# rest-common-readouts (by URL, see ../geometry/setup.gdml):
+# defaults). The materials are those of rest-common-materials (by URL) and the fibre placements those of
+# ../readouts/LiquidO.yaml (see ../geometry/setup.gdml):
 #   restG4 liquidO.yaml [--set generator=Gammas --set nEvents=100
 #                        --set material=LiquidScintillator-HC+5%Pb+0.1%B]
 # Only the generator chosen is stored in the output file.

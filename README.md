@@ -13,20 +13,22 @@ light collection). There are no experimental data yet: only simulations.
 
 | File | Content |
 |---|---|
-| `geometry/` | The chamber (a cube of `chamberSize`, from z = 0, filled with the scintillator `material`) in its copper cover; the fibres (`fibreVolume`, polystyrene of 1 mm diameter) are placed inside the chamber by the entity `fibres`, the placements of the readout of rest-common-readouts. |
+| `geometry/` | The chamber (a cube of `chamberSize`, from z = 0, filled with the scintillator `material`) in its copper cover; the fibres (`fibreVolume`, polystyrene of 1 mm diameter) are placed inside the chamber by the entity `fibres`, the placements of the readout (`readouts/`). |
+| `readouts/LiquidO.yaml`, `LiquidO.dec` | Fibre readout and its decoding; `readouts/LiquidO.root` and the placements of the fibres `readouts/LiquidO_Readout_fibres.xml` are generated from them by `readouts/generate.sh` (committed). |
 | `simulations/liquidO.yaml` | restG4 simulation; parameter `generator` (Gammas, SolarAxions5MeV, SNAxions, CRY, chosen with a `select` block as the `if` of `liquidO.rml`), `material`, `chamberSize`, `coverSize`, `nEvents` and those of the generators (`energy`, `model`, `exposure`). |
 | `simulations/physicsLists.yaml` | The physics lists, included by the restG4 configurations. |
 | `simulations/distributions/SNGammas.root` | Energy of the gammas of the supernova axions (generator SNAxions). |
 | `analysis/Geant4ToTracks.yaml` | restManager chain: quenching, scintillation, capture of the light by the fibres (parameter `capture`: `formula`, a Gaussian light ball of 10 mm, or `optics`, the response of restG4Optics), SiPMs, electronics, hits and tracks. |
 | `geometry/FibreCell.gdml`, `simulations/FibreOptics.yaml` | Optical capture by a fibre with restG4Optics: a Y11 fibre (PMMA cladding) among its neighbours of the readout lattice in a cube of the scintillator, the response `fibre` of `simulations/optics/FibreOptics.root` (committed). |
 
-The materials (v1.1, with the optical properties used by restG4Optics) and the fibre readout (`LiquidO.root`, readout `LiquidO_Readout`: fibres along Y and along X
-of pitch 20 mm in alternated layers 10 mm apart, in a box of 1500 mm, dummy identity decoding) and the
-placements of its fibres in the geometry (`LiquidO_Readout_fibres.xml`) are those of
-[rest-common-materials](https://github.com/rest-for-physics-toolkit/rest-common-materials) and
-[rest-common-readouts](https://github.com/rest-for-physics-toolkit/rest-common-readouts) (v1.0), read by URL
-(downloaded once and cached in `$REST_HOME/.rest/download`). Another chamber size needs another readout
-(`chamberSize` and the readout must have the same size).
+The materials (v1.1, with the optical properties used by restG4Optics) are those of
+[rest-common-materials](https://github.com/rest-for-physics-toolkit/rest-common-materials), read by URL
+(downloaded once and cached in `$REST_HOME/.rest/download`). The fibre readout is `readouts/LiquidO.root`
+(readout `LiquidO_Readout`: fibres along Y and along X of pitch 20 mm in alternated layers 10 mm apart, in a
+box of 1500 mm, dummy identity decoding), with the placements of its fibres in the geometry
+(`readouts/LiquidO_Readout_fibres.xml`), both committed and generated from `readouts/LiquidO.yaml` and
+`LiquidO.dec` by `rest-LO/readouts/generate.sh 2>&1 | tee readouts.log` (again after a change of them).
+Another chamber size needs another readout (`chamberSize` and the readout must have the same size).
 
 ## Chain
 

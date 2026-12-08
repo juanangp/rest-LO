@@ -3,8 +3,7 @@
 # XZ (fibres along Y) and YZ (fibres along X) -> tracks. It replaces the macro Geant4ToSignal.C (same
 # parameters, now in the processes):
 #   restManager --c Geant4ToTracks.yaml --i Run<number>_restG4_<tag>_<user>.root  # liquidO.yaml
-# The readout is LiquidO.root of rest-common-readouts (the fibres of the GDML are its
-# LiquidO_Readout_fibres.xml).
+# The readout is ../readouts/LiquidO.root (the fibres of the GDML are its LiquidO_Readout_fibres.xml).
 #
 # Correspondence with the constants of Geant4ToSignal.C:
 # - particleQuenchingMap (0.1 for ions) -> quenching (Birks law, kB = 0.1 mm/MeV);
@@ -65,7 +64,7 @@ manager:
   readoutManager:
     class: "TRestDetectorReadoutManager"
     readouts:
-      - inputFileName: "https://github.com/rest-for-physics-toolkit/rest-common-readouts/releases/download/v1.0/LiquidO.root"
+      - inputFileName: "rest-LO/readouts/LiquidO.root"
         instanceName: "LiquidO_Readout"
         decodingName: "nominal_decoding"
 
