@@ -47,6 +47,7 @@
 parameters:
   capture: "formula"                   # formula or optics
   opticsResponse: "rest-LO/simulations/optics/FibreOptics.root"  # capture=optics: FibreOptics.yaml
+  readoutFile: "rest-LO/readouts/LiquidO.root"  # from the parent of this repository
 
 manager:
   class: "TRestManager"
@@ -64,7 +65,7 @@ manager:
   readoutManager:
     class: "TRestDetectorReadoutManager"
     readouts:
-      - inputFileName: "rest-LO/readouts/LiquidO.root"
+      - inputFileName: "${PARAM:readoutFile}"
         instanceName: "LiquidO_Readout"
         decodingName: "nominal_decoding"
 
